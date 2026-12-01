@@ -37,7 +37,7 @@ public class EventEntity {
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
-	public EventEntity() {
+	protected EventEntity() {
 	}
 
 	public EventEntity(Long id, Long createdById, String name, String description, EventStatus status, Instant startsAt, Instant endsAt, Instant createdAt) {
