@@ -72,4 +72,10 @@ public class ReservationEntity {
 		}
 	}
 
+	public void updateFrom(ReservationStatus status, Instant expiresAt, Instant updatedAt) {
+		this.status = status;
+		this.expiresAt = expiresAt;
+		this.updatedAt = updatedAt;
+	}
+
 }

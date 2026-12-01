@@ -40,8 +40,5 @@ public class ReservationItemEntity {
 	void setReservation(ReservationEntity reservation) {
 		this.reservation = reservation;
 	}
-
-
-
 }
 
