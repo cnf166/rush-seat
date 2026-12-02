@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -40,9 +41,9 @@ class ReservationPersistenceAdapterTest {
 	@Autowired
 	private EntityManager entityManager;
 
-	// --------------------------------------------------
+	// ==================================================
 	// INSERT
-	// --------------------------------------------------
+	// ==================================================
 
 	@Test
 	void shouldSaveReservationWithMultipleItems() {
@@ -59,7 +60,6 @@ class ReservationPersistenceAdapterTest {
 		assertThat(saved.getId()).isNotNull();
 		assertThat(saved.getStatus()).isEqualTo(ReservationStatus.HELD);
 		assertThat(saved.getItems()).hasSize(2);
-
 		assertThat(saved.getTotalAmount())
 				.isEqualByComparingTo("350000");
 
@@ -83,9 +83,9 @@ class ReservationPersistenceAdapterTest {
 				.isEqualByComparingTo("350000");
 	}
 
-	// --------------------------------------------------
+	// ==================================================
 	// UPDATE
-	// --------------------------------------------------
+	// ==================================================
 
 	@Test
 	void shouldUpdateReservationWithoutChangingItems() {
@@ -117,7 +117,6 @@ class ReservationPersistenceAdapterTest {
 
 		assertThat(result.getStatus())
 				.isEqualTo(ReservationStatus.CONFIRMED);
-
 		assertThat(result.getExpiresAt()).isEqualTo(newExpiresAt);
 		assertThat(result.getUpdatedAt()).isEqualTo(newUpdatedAt);
 
@@ -130,15 +129,20 @@ class ReservationPersistenceAdapterTest {
 
 		assertThat(reloaded.getStatus())
 				.isEqualTo(ReservationStatus.CONFIRMED);
-
 		assertThat(reloaded.getExpiresAt()).isEqualTo(newExpiresAt);
 		assertThat(reloaded.getUpdatedAt()).isEqualTo(newUpdatedAt);
 
-		// Items must remain unchanged.
+		// ReservationItems must remain unchanged.
 		assertThat(reloaded.getItems()).hasSize(2);
-
 		assertThat(reloaded.getTotalAmount())
 				.isEqualByComparingTo("350000");
+
+		assertThat(reloaded.getItems())
+				.extracting(ReservationItem::getTicketTypeId)
+				.containsExactlyInAnyOrder(
+						fixture.ticketTypeId1(),
+						fixture.ticketTypeId2()
+				);
 	}
 
 	@Test
@@ -169,9 +173,9 @@ class ReservationPersistenceAdapterTest {
 				.hasMessageContaining("Reservation not found");
 	}
 
-	// --------------------------------------------------
+	// ==================================================
 	// FIND
-	// --------------------------------------------------
+	// ==================================================
 
 	@Test
 	void shouldFindReservationById() {
@@ -192,6 +196,12 @@ class ReservationPersistenceAdapterTest {
 
 		assertThat(result).isPresent();
 		assertThat(result.get().getId()).isEqualTo(saved.getId());
+	}
+
+	@Test
+	void shouldReturnEmptyWhenReservationDoesNotExist() {
+		assertThat(reservationRepository.findById(999999L))
+				.isEmpty();
 	}
 
 	@Test
@@ -224,20 +234,24 @@ class ReservationPersistenceAdapterTest {
 		assertThat(eventReservations).hasSize(2);
 	}
 
-	// --------------------------------------------------
+	// ==================================================
 	// EXPIRED HELD RESERVATIONS
-	// --------------------------------------------------
+	// ==================================================
 
 	@Test
 	void shouldFindOnlyExpiredHeldReservations() {
 		Fixture fixture = createFixture();
 
-		// Expired HELD reservation
+		// Expired HELD
 		Reservation expiredHeld = reservationRepository.save(
-				createReservation(fixture, NOW.minusSeconds(600), NOW)
+				createReservation(
+						fixture,
+						NOW.minusSeconds(600),
+						NOW
+				)
 		);
 
-		// Future HELD reservation
+		// Future HELD
 		reservationRepository.save(
 				createReservation(
 						fixture,
@@ -246,7 +260,7 @@ class ReservationPersistenceAdapterTest {
 				)
 		);
 
-		// Expired but already CONFIRMED
+		// Expired but CONFIRMED
 		Reservation confirmed = reservationRepository.save(
 				createReservation(
 						fixture,
@@ -279,9 +293,9 @@ class ReservationPersistenceAdapterTest {
 				.containsExactly(expiredHeld.getId());
 	}
 
-	// --------------------------------------------------
+	// ==================================================
 	// TEST FIXTURES
-	// --------------------------------------------------
+	// ==================================================
 
 	private Reservation createReservation(
 			Fixture fixture,
@@ -340,9 +354,9 @@ class ReservationPersistenceAdapterTest {
 				userId,
 				"Test Event",
 				"Integration test event",
-				NOW,
-				NOW.plusSeconds(86400),
-				NOW
+				toTimestamp(NOW),
+				toTimestamp(NOW.plusSeconds(86400)),
+				toTimestamp(NOW)
 		);
 
 		Long ticketTypeId1 = createTicketType(
@@ -390,8 +404,12 @@ class ReservationPersistenceAdapterTest {
 				name,
 				"Test ticket",
 				price,
-				NOW
+				toTimestamp(NOW)
 		);
+	}
+
+	private Timestamp toTimestamp(Instant instant) {
+		return Timestamp.from(instant);
 	}
 
 	private record Fixture(
