@@ -37,6 +37,7 @@ public class ReservationItemEntity {
 		this.unitPrice = unitPrice;
 	}
 
+	// set inverse side for hibernate
 	void setReservation(ReservationEntity reservation) {
 		this.reservation = reservation;
 	}
