@@ -98,7 +98,7 @@ public class CreateReservationService implements CreateReservationUseCase {
 
 			// check duplicate ticketTypeId
 			if (!ticketTypeIds.add(item.ticketTypeId())) {
-				throw new IllegalArgumentException("Duplicated ticketTypeId are not allowed:  " + item.ticketTypeId());
+				throw new IllegalArgumentException("Duplicate ticketTypeId are not allowed:  " + item.ticketTypeId());
 			}
 		}
 	}
@@ -106,7 +106,7 @@ public class CreateReservationService implements CreateReservationUseCase {
 	// validate user (null, don't have role as a Customer)
 	private User loadCustomer(Long userId) {
 		User customer = userRepository.findById(userId)
-				.orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
+				.orElseThrow(() -> new IllegalStateException("User not found with id: " + userId));
 
 		if (customer.getRole() != UserRole.CUSTOMER) {
 			throw new IllegalStateException("Only customers are allowed to create a reservation");
@@ -117,7 +117,7 @@ public class CreateReservationService implements CreateReservationUseCase {
 
 	private Event loadBookableEvent(Long eventId, Instant now) {
 		Event event = eventRepository.findById(eventId)
-				.orElseThrow(() -> new  IllegalArgumentException("Event not found with id: " + eventId));
+				.orElseThrow(() -> new IllegalStateException("Event not found with id: " + eventId));
 
 		if (!event.canAcceptReservations(now)) {
 			throw new IllegalStateException("Event is not accepting reservations (invalid instant)");
@@ -194,7 +194,7 @@ public class CreateReservationService implements CreateReservationUseCase {
 
 	private void validatePositiveId(Long id, String fieldName) {
 		if (id == null || id <= 0) {
-			throw new  IllegalArgumentException(fieldName + " must be greater than 0");
+			throw new IllegalArgumentException(fieldName + " must be greater than 0");
 		}
 	}
 }
