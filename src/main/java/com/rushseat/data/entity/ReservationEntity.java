@@ -63,12 +63,12 @@ public class ReservationEntity {
 		}
 
 		items.add(item);
-		// item.setReservation(this);
+		item.setReservation(this);
 	}
 
 	public void removeItem(ReservationItemEntity item) {
 		if (items.remove(item)) {
-			// item.setReservation(null);
+			item.setReservation(null);
 		}
 	}
 

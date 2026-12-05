@@ -239,4 +239,79 @@ class TicketTypePersistenceAdapterTest {
 				NOW
 		);
 	}
+
+	@Test
+	void findAllByIdIn_shouldReturnAllMatchingTicketTypes() {
+		// Arrange
+		TicketType vip = ticketTypeRepository.save(
+				createTicketType(
+						eventId,
+						"VIP",
+						new BigDecimal("500000"),
+						100
+				)
+		);
+
+		TicketType regular = ticketTypeRepository.save(
+				createTicketType(
+						eventId,
+						"Regular",
+						new BigDecimal("200000"),
+						200
+				)
+		);
+
+		// Act
+		List<TicketType> result = ticketTypeRepository.findAllByIdIn(
+				List.of(vip.getId(), regular.getId())
+		);
+
+		// Assert
+		assertThat(result).hasSize(2);
+
+		assertThat(result)
+				.extracting(TicketType::getId)
+				.containsExactlyInAnyOrder(vip.getId(), regular.getId());
+
+		assertThat(result)
+				.extracting(TicketType::getName)
+				.containsExactlyInAnyOrder("VIP", "Regular");
+	}
+
+	@Test
+	void findAllByIdIn_shouldReturnOnlyExistingTicketTypes() {
+		// Arrange
+		TicketType vip = ticketTypeRepository.save(
+				createTicketType(
+						eventId,
+						"VIP",
+						new BigDecimal("500000"),
+						100
+				)
+		);
+
+		Long nonExistingId = Long.MAX_VALUE;
+
+		// Act
+		List<TicketType> result = ticketTypeRepository.findAllByIdIn(
+				List.of(vip.getId(), nonExistingId)
+		);
+
+		// Assert
+		assertThat(result).hasSize(1);
+
+		assertThat(result.getFirst().getId()).isEqualTo(vip.getId());
+		assertThat(result.getFirst().getName()).isEqualTo("VIP");
+	}
+
+	@Test
+	void findAllByIdIn_shouldReturnEmptyListWhenIdsAreEmpty() {
+		// Act
+		List<TicketType> result = ticketTypeRepository.findAllByIdIn(
+				List.of()
+		);
+
+		// Assert
+		assertThat(result).isEmpty();
+	}
 }
