@@ -7,6 +7,7 @@ import com.rushseat.data.mapper.TicketTypeMapper;
 import com.rushseat.data.repository.TicketTypeJpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,6 +35,14 @@ public class TicketTypePersistenceAdapter implements TicketTypeRepository {
 	@Override
 	public List<TicketType> findAllByEventId(Long eventId) {
 		return ticketTypeJpaRepository.findAllByEventId(eventId)
+				.stream()
+				.map(TicketTypeMapper::toDomain)
+				.toList();
+	}
+
+	@Override
+	public List<TicketType> findAllByIdIn(Collection<Long> ids) {
+		return ticketTypeJpaRepository.findAllByIdIn(ids)
 				.stream()
 				.map(TicketTypeMapper::toDomain)
 				.toList();
