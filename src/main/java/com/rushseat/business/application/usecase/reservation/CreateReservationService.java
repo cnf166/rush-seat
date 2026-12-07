@@ -1,6 +1,6 @@
 package com.rushseat.business.application.usecase.reservation;
 
-import com.rushseat.business.application.port.input.CreateReservationUseCase;
+import com.rushseat.business.application.port.input.reservation.CreateReservationUseCase;
 import com.rushseat.business.application.port.output.EventRepository;
 import com.rushseat.business.application.port.output.ReservationRepository;
 import com.rushseat.business.application.port.output.TicketTypeRepository;

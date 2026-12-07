@@ -21,12 +21,7 @@ public class ReservationUseCaseConfig {
 	}
 
 	@Bean
-	public CreateReservationService createReservationService(
-			UserRepository userRepository,
-			EventRepository eventRepository,
-			TicketTypeRepository ticketTypeRepository,
-			ReservationRepository reservationRepository,
-			Clock clock
+	public CreateReservationService createReservationService(UserRepository userRepository, EventRepository eventRepository, TicketTypeRepository ticketTypeRepository, ReservationRepository reservationRepository, Clock clock
 	) {
 		return new CreateReservationService(
 				userRepository,

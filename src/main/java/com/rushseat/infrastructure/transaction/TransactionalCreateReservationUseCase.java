@@ -3,7 +3,7 @@ package com.rushseat.infrastructure.transaction;
 
 import com.rushseat.business.application.usecase.reservation.CreateReservationCommand;
 import com.rushseat.business.application.usecase.reservation.CreateReservationService;
-import com.rushseat.business.application.port.input.CreateReservationUseCase;
+import com.rushseat.business.application.port.input.reservation.CreateReservationUseCase;
 import com.rushseat.business.domain.model.Reservation;
 
 import org.springframework.context.annotation.Primary;
@@ -16,9 +16,7 @@ public class TransactionalCreateReservationUseCase implements CreateReservationU
 
 	private final CreateReservationService delegate;
 
-	public TransactionalCreateReservationUseCase(
-			CreateReservationService delegate
-	) {
+	public TransactionalCreateReservationUseCase(CreateReservationService delegate) {
 		this.delegate = delegate;
 	}
 
